@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESMS — مولّد مفاتيح الترخيص</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+  background:linear-gradient(150deg,#0f172a,#1e3a5f 50%,#0f172a);
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px;color:#fff;
+}
+.card{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  border-radius:22px;padding:40px 48px;width:620px;max-width:100%;
+  box-shadow:0 24px 64px rgba(0,0,0,.6);backdrop-filter:blur(16px);
+}
+.header{text-align:center;margin-bottom:32px}
+.icon{font-size:52px;margin-bottom:10px}
+h1{font-size:22px;font-weight:800}
+.sub{font-size:13px;color:#60a5fa;margin-top:4px}
+.badge{
+  display:inline-block;background:rgba(239,68,68,.2);
+  border:1px solid rgba(239,68,68,.4);border-radius:20px;
+  padding:3px 14px;font-size:11px;color:#fca5a5;margin-top:8px;font-weight:700;
+}
+.row{margin-bottom:16px}
+label{display:block;font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:7px}
+input,select{
+  width:100%;background:rgba(0,0,0,.35);
+  border:2px solid rgba(255,255,255,.12);
+  border-radius:11px;padding:11px 14px;color:#fff;
+  font-size:14px;outline:none;transition:border-color .2s;
+}
+input:focus,select:focus{border-color:#2563eb}
+input::placeholder{color:#475569}
+select option{background:#1e293b}
+
+/* رقع الأيام */
+.days-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.day-chip{
+  padding:9px 6px;border:2px solid rgba(255,255,255,.12);border-radius:9px;
+  background:rgba(0,0,0,.25);color:#94a3b8;font-size:12px;font-weight:700;
+  cursor:pointer;text-align:center;transition:all .2s;user-select:none;
+}
+.day-chip:hover{border-color:#3b82f6;color:#93c5fd}
+.day-chip.active{border-color:#2563eb;background:rgba(37,99,235,.3);color:#fff}
+
+.custom-row{display:flex;align-items:center;gap:10px;margin-top:4px}
+.custom-row input{flex:1}
+.custom-row span{font-size:13px;color:#64748b;white-space:nowrap}
+
+.gen-btn{
+  width:100%;padding:14px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;
+  font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;margin-top:6px;
+}
+.gen-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,99,235,.5)}
+.gen-btn:active{transform:translateY(0)}
+
+/* النتيجة */
+.result{
+  background:rgba(16,185,129,.08);border:2px solid rgba(16,185,129,.35);
+  border-radius:14px;padding:22px;margin-top:22px;display:none;
+}
+.result-title{font-size:13px;font-weight:800;color:#6ee7b7;margin-bottom:14px}
+.info-table{width:100%;border-collapse:collapse;margin-bottom:14px}
+.info-table td{padding:5px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.05)}
+.info-table td:first-child{color:#64748b;width:130px}
+.info-table td:last-child{color:#e2e8f0;font-weight:700}
+
+.key-box{
+  background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:14px 16px;
+  font-family:monospace;font-size:17px;font-weight:700;
+  color:#60a5fa;letter-spacing:2px;text-align:center;
+  word-break:break-all;margin-bottom:12px;
+}
+.actions{display:flex;gap:8px}
+.act-btn{
+  flex:1;padding:10px;border:none;border-radius:9px;
+  font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.copy{background:rgba(37,99,235,.4);color:#93c5fd;border:1px solid rgba(37,99,235,.4)}
+.copy:hover{background:rgba(37,99,235,.7)}
+.save{background:rgba(16,185,129,.3);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)}
+.save:hover{background:rgba(16,185,129,.6)}
+
+.footer{font-size:11px;color:#1e293b;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <div class="icon">🔑</div>
+    <h1>مولّد مفاتيح الترخيص</h1>
+    <div class="sub">ESMS — منظومة الإدارة المدرسية الإلكترونية</div>
+    <div class="badge">🔒 أداة المطور الحصرية</div>
+  </div>
+
+  <!-- HWID -->
+  <div class="row">
+    <label>① رقم الجهاز (Hardware ID) — منقول من العميل</label>
+    <input id="hwid" placeholder="مثال: A1B2-C3D4-E5F6-G7H8" style="font-family:monospace;font-size:15px;letter-spacing:2px"
+      oninput="this.value=this.value.toUpperCase()">
+  </div>
+
+  <!-- اسم العميل -->
+  <div class="row">
+    <label>② اسم العميل / المدرسة (للأرشيف فقط)</label>
+    <input id="customer" placeholder="مثال: مدرسة النيل الإعدادية — التل الكبير">
+  </div>
+
+  <!-- مدة الترخيص -->
+  <div class="row">
+    <label>③ مدة الترخيص</label>
+    <div class="days-grid">
+      <div class="day-chip" onclick="setDays(7)">7 أيام</div>
+      <div class="day-chip" onclick="setDays(30)">شهر</div>
+      <div class="day-chip" onclick="setDays(90)">3 أشهر</div>
+      <div class="day-chip" onclick="setDays(180)">6 أشهر</div>
+      <div class="day-chip active" onclick="setDays(365)">سنة</div>
+      <div class="day-chip" onclick="setDays(730)">سنتان</div>
+      <div class="day-chip" onclick="setDays(1095)">3 سنوات</div>
+      <div class="day-chip" id="chip-custom" onclick="focusCustom()">مخصص ✏️</div>
+    </div>
+    <div class="custom-row">
+      <input type="number" id="custom-days" placeholder="أو أدخل عدد الأيام يدوياً..."
+        min="1" max="3650" oninput="onCustomDays(this.value)">
+      <span id="days-display">= 365 يوم</span>
+    </div>
+  </div>
+
+  <button class="gen-btn" onclick="generate()">⚡ توليد مفتاح التفعيل الآن</button>
+
+  <!-- النتيجة -->
+  <div class="result" id="result">
+    <div class="result-title">✅ تم توليد مفتاح الترخيص</div>
+    <table class="info-table">
+      <tr><td>العميل</td><td id="r-cust">—</td></tr>
+      <tr><td>تاريخ الإصدار</td><td id="r-issued">—</td></tr>
+      <tr><td>تاريخ الانتهاء</td><td id="r-expiry">—</td></tr>
+      <tr><td>مدة الترخيص</td><td id="r-days">—</td></tr>
+    </table>
+    <div class="key-box" id="r-key"></div>
+    <div class="actions">
+      <button class="act-btn copy" onclick="copyKey()">📋 نسخ المفتاح</button>
+      <button class="act-btn save" onclick="saveKey()">💾 تحميل ملف .lic</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">ESMS © احمد عبدالشكور 2025 — للاستخدام الداخلي فقط</div>
+
+<script>
+// يجب أن يتطابق مع SALT في main.js تماماً
+const SALT = 'ESMS2025AHMEDABDELSHAKOUR';
+
+let selectedDays = 365;
+let lastKey = '', lastCustomer = '', lastExpiry = '';
+
+function setDays(n) {
+  selectedDays = n;
+  document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('active'));
+  // ابحث عن الشريحة المناسبة
+  const chips = document.querySelectorAll('.day-chip:not(#chip-custom)');
+  const map = {7:0,30:1,90:2,180:3,365:4,730:5,1095:6};
+  if (map[n] !== undefined) chips[map[n]].classList.add('active');
+  else document.getElementById('chip-custom').classList.add('active');
+  document.getElementById('days-display').textContent = `= ${n} يوم`;
+  document.getElementById('custom-days').value = n;
+}
+
+function onCustomDays(v) {
+  const n = parseInt(v);
+  if (n > 0) {
+    selectedDays = n;
+    document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('active'));
+    document.getElementById('chip-custom').classList.add('active');
+    document.getElementById('days-display').textContent = `= ${n} يوم`;
+  }
+}
+
+function focusCustom() {
+  document.getElementById('custom-days').focus();
+}
+
+// MD5 بسيط
+function md5(str) {
+  function safeAdd(x,y){const lsw=(x&0xffff)+(y&0xffff);const msw=(x>>16)+(y>>16)+(lsw>>16);return(msw<<16)|(lsw&0xffff)}
+  function bitRotateLeft(num,cnt){return(num<<cnt)|(num>>>(32-cnt))}
+  function md5cmn(q,a,b,x,s,t){return safeAdd(bitRotateLeft(safeAdd(safeAdd(a,q),safeAdd(x,t)),s),b)}
+  function md5ff(a,b,c,d,x,s,t){return md5cmn((b&c)|((~b)&d),a,b,x,s,t)}
+  function md5gg(a,b,c,d,x,s,t){return md5cmn((b&d)|(c&(~d)),a,b,x,s,t)}
+  function md5hh(a,b,c,d,x,s,t){return md5cmn(b^c^d,a,b,x,s,t)}
+  function md5ii(a,b,c,d,x,s,t){return md5cmn(c^(b|(~d)),a,b,x,s,t)}
+  function sb(n){let r='';for(let i=0;i<4;i++){r+=String.fromCharCode((n>>>(i*8))&0xff)}return r}
+  const s=unescape(encodeURIComponent(str));const bn=[];
+  for(let i=0;i<s.length;i++)bn[i>>2]|=s.charCodeAt(i)<<((i%4)*8);
+  bn[s.length>>2]|=0x80<<((s.length%4)*8);
+  bn[(((s.length+8)>>6)<<4)+14]=s.length*8;
+  let a=0x67452301,b=0xefcdab89,c=0x98badcfe,d=0x10325476;
+  for(let i=0;i<bn.length;i+=16){
+    const [oa,ob,oc,od]=[a,b,c,d];
+    a=md5ff(a,b,c,d,bn[i+0],7,-680876936);d=md5ff(d,a,b,c,bn[i+1],12,-389564586);c=md5ff(c,d,a,b,bn[i+2],17,606105819);b=md5ff(b,c,d,a,bn[i+3],22,-1044525330);
+    a=md5ff(a,b,c,d,bn[i+4],7,-176418897);d=md5ff(d,a,b,c,bn[i+5],12,1200080426);c=md5ff(c,d,a,b,bn[i+6],17,-1473231341);b=md5ff(b,c,d,a,bn[i+7],22,-45705983);
+    a=md5ff(a,b,c,d,bn[i+8],7,1770035416);d=md5ff(d,a,b,c,bn[i+9],12,-1958414417);c=md5ff(c,d,a,b,bn[i+10],17,-42063);b=md5ff(b,c,d,a,bn[i+11],22,-1990404162);
+    a=md5ff(a,b,c,d,bn[i+12],7,1804603682);d=md5ff(d,a,b,c,bn[i+13],12,-40341101);c=md5ff(c,d,a,b,bn[i+14],17,-1502002290);b=md5ff(b,c,d,a,bn[i+15],22,1236535329);
+    a=md5gg(a,b,c,d,bn[i+1],5,-165796510);d=md5gg(d,a,b,c,bn[i+6],9,-1069501632);c=md5gg(c,d,a,b,bn[i+11],14,643717713);b=md5gg(b,c,d,a,bn[i+0],20,-373897302);
+    a=md5gg(a,b,c,d,bn[i+5],5,-701558691);d=md5gg(d,a,b,c,bn[i+10],9,38016083);c=md5gg(c,d,a,b,bn[i+15],14,-660478335);b=md5gg(b,c,d,a,bn[i+4],20,-405537848);
+    a=md5gg(a,b,c,d,bn[i+9],5,568446438);d=md5gg(d,a,b,c,bn[i+14],9,-1019803690);c=md5gg(c,d,a,b,bn[i+3],14,-187363961);b=md5gg(b,c,d,a,bn[i+8],20,1163531501);
+    a=md5gg(a,b,c,d,bn[i+13],5,-1444681467);d=md5gg(d,a,b,c,bn[i+2],9,-51403784);c=md5gg(c,d,a,b,bn[i+7],14,1735328473);b=md5gg(b,c,d,a,bn[i+12],20,-1926607734);
+    a=md5hh(a,b,c,d,bn[i+5],4,-378558);d=md5hh(d,a,b,c,bn[i+8],11,-2022574463);c=md5hh(c,d,a,b,bn[i+11],16,1839030562);b=md5hh(b,c,d,a,bn[i+14],23,-35309556);
+    a=md5hh(a,b,c,d,bn[i+1],4,-1530992060);d=md5hh(d,a,b,c,bn[i+4],11,1272893353);c=md5hh(c,d,a,b,bn[i+7],16,-155497632);b=md5hh(b,c,d,a,bn[i+10],23,-1094730640);
+    a=md5hh(a,b,c,d,bn[i+13],4,681279174);d=md5hh(d,a,b,c,bn[i+0],11,-358537222);c=md5hh(c,d,a,b,bn[i+3],16,-722521979);b=md5hh(b,c,d,a,bn[i+6],23,76029189);
+    a=md5hh(a,b,c,d,bn[i+9],4,-640364487);d=md5hh(d,a,b,c,bn[i+12],11,-421815835);c=md5hh(c,d,a,b,bn[i+15],16,530742520);b=md5hh(b,c,d,a,bn[i+2],23,-995338651);
+    a=md5ii(a,b,c,d,bn[i+0],6,-198630844);d=md5ii(d,a,b,c,bn[i+7],10,1126891415);c=md5ii(c,d,a,b,bn[i+14],15,-1416354905);b=md5ii(b,c,d,a,bn[i+5],21,-57434055);
+    a=md5ii(a,b,c,d,bn[i+12],6,1700485571);d=md5ii(d,a,b,c,bn[i+3],10,-1894986606);c=md5ii(c,d,a,b,bn[i+10],15,-1051523);b=md5ii(b,c,d,a,bn[i+1],21,-2054922799);
+    a=md5ii(a,b,c,d,bn[i+8],6,1873313359);d=md5ii(d,a,b,c,bn[i+15],10,-30611744);c=md5ii(c,d,a,b,bn[i+6],15,-1560198380);b=md5ii(b,c,d,a,bn[i+13],21,1309151649);
+    a=md5ii(a,b,c,d,bn[i+4],6,-145523070);d=md5ii(d,a,b,c,bn[i+11],10,-1120210379);c=md5ii(c,d,a,b,bn[i+2],15,718787259);b=md5ii(b,c,d,a,bn[i+9],21,-343485551);
+    a=safeAdd(a,oa);b=safeAdd(b,ob);c=safeAdd(c,oc);d=safeAdd(d,od);
+  }
+  return [sb(a),sb(b),sb(c),sb(d)].join('').split('').map(c=>('0'+c.charCodeAt(0).toString(16)).slice(-2)).join('').toUpperCase();
+}
+
+function addDays(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDate(s) {
+  return `${s.substring(0,4)}/${s.substring(4,6)}/${s.substring(6,8)}`;
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function generate() {
+  const rawHWID = document.getElementById('hwid').value.trim().toUpperCase().replace(/\s/g,'');
+  const customer = document.getElementById('customer').value.trim();
+
+  if (rawHWID.length < 4) { alert('❌ أدخل رقم الجهاز (Hardware ID)'); return; }
+
+  const hwid8   = rawHWID.replace(/-/g,'').substring(0,8);
+  const dateStr = addDays(selectedDays);
+  const raw     = hwid8 + dateStr + SALT;
+  const sig     = md5(raw).substring(0,6);
+  lastKey       = `ESMS-${dateStr}-${hwid8}-${sig}`;
+  lastCustomer  = customer || 'عميل';
+  lastExpiry    = dateStr;
+
+  document.getElementById('r-cust').textContent   = lastCustomer;
+  document.getElementById('r-issued').textContent = todayStr();
+  document.getElementById('r-expiry').textContent = formatDate(dateStr);
+  document.getElementById('r-days').textContent   = selectedDays + ' يوم';
+  document.getElementById('r-key').textContent    = lastKey;
+
+  const res = document.getElementById('result');
+  res.style.display = 'block';
+  res.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function copyKey() {
+  navigator.clipboard.writeText(lastKey).catch(()=>{});
+  const btn = document.querySelector('.copy');
+  btn.textContent = '✅ تم النسخ!';
+  setTimeout(()=> btn.textContent = '📋 نسخ المفتاح', 2500);
+}
+
+function saveKey() {
+  if (!lastKey) return;
+  const name = `ESMS_${lastCustomer.replace(/\s+/g,'_').substring(0,20)}_${lastExpiry}.lic`;
+  const a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(lastKey);
+  a.download = name;
+  a.click();
+}
+
+// تهيئة
+setDays(365);
+</script>
+</body>
+</html>

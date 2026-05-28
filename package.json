@@ -1,0 +1,41 @@
+{
+  "name": "esms-school-management",
+  "version": "1.0.0",
+  "description": "ESMS School Management System",
+  "main": "main.js",
+  "author": "Ahmad Abd El-Shakour",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.4.3"
+  },
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.esms.school",
+    "productName": "ESMS",
+    "directories": { "output": "dist" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowDirChange": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "ESMS"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "activate.html",
+      "node_modules/**/*"
+    ]
+  }
+}

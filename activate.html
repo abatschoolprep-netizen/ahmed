@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تفعيل ESMS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+  background:linear-gradient(150deg,#0d1b2a 0%,#1a3a5c 60%,#0d2137 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;user-select:none;
+}
+
+/* ── شريط العنوان ── */
+.titlebar{
+  position:fixed;top:0;left:0;right:0;height:38px;
+  background:rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;-webkit-app-region:drag;z-index:100;
+}
+.tb-brand{font-size:13px;font-weight:800;color:#60a5fa;letter-spacing:3px}
+.tb-btns{display:flex;gap:5px;-webkit-app-region:no-drag}
+.tb-btn{width:30px;height:22px;border:none;border-radius:4px;cursor:pointer;font-size:12px;font-weight:700;transition:opacity .15s}
+.tb-btn:hover{opacity:.75}
+.tb-min{background:#f59e0b;color:#78350f}
+.tb-max{background:#10b981;color:#064e3b}
+.tb-cls{background:#ef4444;color:#7f1d1d}
+
+/* ── البطاقة ── */
+.card{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:22px;padding:36px 44px 32px;
+  width:500px;max-width:95vw;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+  backdrop-filter:blur(14px);
+}
+.logo{text-align:center;margin-bottom:24px}
+.logo-box{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:72px;height:72px;border-radius:16px;
+  background:linear-gradient(135deg,#1e3a8a,#2563eb);
+  font-size:26px;font-weight:900;color:#fff;letter-spacing:2px;
+  box-shadow:0 8px 24px rgba(37,99,235,.5);margin-bottom:10px;
+}
+.logo h1{font-size:20px;font-weight:800;margin-bottom:3px}
+.logo p{font-size:12px;color:#93c5fd}
+
+/* ── HWID ── */
+.hwid-wrap{
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:12px 16px;margin-bottom:20px;
+}
+.hwid-label{font-size:11px;color:#64748b;font-weight:700;margin-bottom:6px}
+.hwid-row{display:flex;align-items:center;gap:8px}
+.hwid-val{
+  flex:1;font-family:monospace;font-size:16px;font-weight:700;
+  color:#60a5fa;letter-spacing:3px;
+}
+.copy-btn{
+  background:rgba(37,99,235,.4);border:1px solid rgba(37,99,235,.5);
+  border-radius:8px;color:#93c5fd;padding:5px 12px;cursor:pointer;
+  font-size:12px;font-weight:700;transition:all .2s;white-space:nowrap;
+}
+.copy-btn:hover{background:rgba(37,99,235,.7)}
+
+/* ── الحقل ── */
+.field-label{font-size:12px;color:#94a3b8;font-weight:700;margin-bottom:7px}
+.key-input{
+  width:100%;background:rgba(0,0,0,.35);
+  border:2px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:13px 16px;color:#fff;
+  font-size:15px;font-family:monospace;letter-spacing:1px;
+  outline:none;transition:border-color .2s;
+}
+.key-input:focus{border-color:#2563eb}
+.key-input::placeholder{color:#475569;font-family:'Segoe UI',sans-serif;letter-spacing:0;font-size:13px}
+
+/* ── زر التفعيل ── */
+.activate-btn{
+  width:100%;margin-top:14px;padding:14px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;
+  font-size:15px;font-weight:800;cursor:pointer;
+  transition:all .2s;letter-spacing:.5px;
+}
+.activate-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,99,235,.5)}
+.activate-btn:active{transform:translateY(0)}
+
+/* ── رسائل الحالة ── */
+.status{
+  border-radius:10px;padding:11px 15px;font-size:13px;font-weight:700;
+  margin-top:13px;text-align:center;display:none;
+}
+.err{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.35);color:#fca5a5}
+.ok {background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);color:#6ee7b7}
+
+.hint{font-size:11px;color:#475569;text-align:center;margin-top:18px;line-height:1.8}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <span class="tb-brand">ESMS</span>
+  <div class="tb-btns">
+    <button class="tb-btn tb-min" onclick="esmsAPI.minimize()">─</button>
+    <button class="tb-btn tb-max" onclick="esmsAPI.maximize()">□</button>
+    <button class="tb-btn tb-cls" onclick="esmsAPI.close()">✕</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-box">E</div>
+    <h1>تفعيل البرنامج</h1>
+    <p>منظومة الإدارة المدرسية الإلكترونية</p>
+  </div>
+
+  <!-- رقم الجهاز -->
+  <div class="hwid-wrap">
+    <div class="hwid-label">① أرسل هذا الرقم للمطور للحصول على مفتاح التفعيل</div>
+    <div class="hwid-row">
+      <span class="hwid-val" id="hwid">...</span>
+      <button class="copy-btn" id="copy-btn" onclick="copyHWID()">📋 نسخ</button>
+    </div>
+  </div>
+
+  <!-- حقل المفتاح -->
+  <div class="field-label">② الصق مفتاح التفعيل هنا</div>
+  <input class="key-input" id="key-input" placeholder="ESMS-YYYYMMDD-XXXXXXXX-XXXXXX"
+    oninput="clearStatus()" onkeydown="if(event.key==='Enter')doActivate()">
+
+  <button class="activate-btn" onclick="doActivate()">🔓 تفعيل البرنامج</button>
+  <div class="status" id="status"></div>
+
+  <div class="hint">
+    أرسل رقم جهازك للمطور ← احمد عبدالشكور<br>
+    واتساب / هاتف: <b style="color:#60a5fa">01111158577</b>
+  </div>
+</div>
+
+<script>
+async function init() {
+  const hwid = await esmsAPI.getHWID();
+  document.getElementById('hwid').textContent = hwid;
+}
+
+function copyHWID() {
+  const txt = document.getElementById('hwid').textContent;
+  navigator.clipboard.writeText(txt).catch(()=>{});
+  const btn = document.getElementById('copy-btn');
+  btn.textContent = '✅ تم النسخ';
+  setTimeout(()=> btn.textContent = '📋 نسخ', 2500);
+}
+
+async function doActivate() {
+  const key = document.getElementById('key-input').value.trim();
+  if (!key) { showStatus('أدخل مفتاح التفعيل أولاً', false); return; }
+
+  const btn = document.querySelector('.activate-btn');
+  btn.textContent = '⏳ جاري التحقق...';
+  btn.disabled = true;
+
+  const r = await esmsAPI.activate(key);
+
+  btn.textContent = '🔓 تفعيل البرنامج';
+  btn.disabled = false;
+
+  if (r.ok) {
+    showStatus(`✅ تم التفعيل! الترخيص صالح حتى ${r.expiry}  (${r.daysLeft} يوم)`, true);
+    setTimeout(()=> esmsAPI.goToApp(), 1600);
+  } else {
+    showStatus('❌ ' + r.msg, false);
+  }
+}
+
+function showStatus(msg, ok) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status ' + (ok ? 'ok' : 'err');
+  el.style.display = 'block';
+}
+
+function clearStatus() {
+  document.getElementById('status').style.display = 'none';
+}
+
+init();
+</script>
+</body>
+</html>
